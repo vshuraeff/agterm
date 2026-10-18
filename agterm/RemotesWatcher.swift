@@ -75,7 +75,7 @@ final class RemotesWatcher {
             let found = RemoteSelf.selfDestinations(destinations)
             Task { @MainActor in self?.publish(entries, selfDestinations: found, generation: current) }
         }
-        Thread.detachNewThread(work)
+        detachWorkerThread(work)
     }
 
     private func publish(_ entries: [RemoteEntry], selfDestinations: Set<String>, generation current: Int) {
