@@ -623,7 +623,7 @@ final class ControlServer {
         // runs from a worker and never reaches the remote route below
         if request.args?.opID != nil {
             handedOff = true
-            let worker = Thread {
+            let worker = makeWorkerThread {
                 defer { close(conn) }
                 let response = runBlocking { await server.originOperation(request) }
                 _ = server.responseWriter(conn, response ?? ControlResponse(ok: false, error: "no operation id"))
@@ -641,7 +641,7 @@ final class ControlServer {
             response = reply
         case .remote(let route):
             handedOff = true
-            let worker = Thread {
+            let worker = makeWorkerThread {
                 defer { close(conn) }
                 _ = server.responseWriter(conn, runBlocking { await server.runRemoteRoute(route) })
             }
@@ -650,7 +650,7 @@ final class ControlServer {
             return
         case .network:
             handedOff = true
-            let worker = Thread {
+            let worker = makeWorkerThread {
                 defer { close(conn) }
                 _ = server.responseWriter(conn, runBlocking { await server.dispatch(request) })
             }
