@@ -22,7 +22,7 @@ extension ControlServer {
         }
         // A modal action starts a nested event loop. Run it outside the serial main queue
         // so that loop can still service control requests and Ghostty ticks.
-        RunLoop.main.perform { [actions] in
+        performOnMainRunLoop { [actions] in
             MainActor.assumeIsolated {
                 _ = actions.runPaletteCommand(action)
             }
