@@ -587,7 +587,7 @@ final class ControlServerRemoteActionsTests: XCTestCase {
     nonisolated private static func offThread(_ body: @escaping @Sendable () -> ControlResponse?) -> Task<ControlResponse?, Never> {
         Task {
             await withCheckedContinuation { continuation in
-                Thread { continuation.resume(returning: body()) }.start()
+                makeWorkerThread { continuation.resume(returning: body()) }.start()
             }
         }
     }
