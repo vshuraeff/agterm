@@ -103,8 +103,7 @@ final class PhonesSettings {
     // blocking file and process work gets its own thread: a probe holds it for seconds, too long for the shared pool
     private nonisolated static func offMain<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
         await withCheckedContinuation { continuation in
-            let worker: @Sendable () -> Void = { continuation.resume(returning: work()) }
-            Thread.detachNewThread(worker)
+            detachWorkerThread { continuation.resume(returning: work()) }
         }
     }
 
