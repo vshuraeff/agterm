@@ -137,10 +137,11 @@ final class HtmlOverlayFileDropTests: HtmlPageTestCase {
             XCTAssertTrue(page.webView.readSelection(from: board))
             try await waitFor("paste \(index) delivered") { self.events.count == index + 1 }
         }
+        _ = try await page.webView.evaluateJavaScript(Self.inputProbe)
         XCTAssertTrue(page.webView.readSelection(from: text))
 
-        try await waitFor("text pasted") { self.probe.messages.contains("paste:0:plain words") }
-        XCTAssertEqual(probe.messages.filter { $0.hasPrefix("paste:") }, ["paste:0:plain words"])
+        try await waitFor("text pasted") { self.probe.messages.contains("input:insertFromPaste:plain words") }
+        XCTAssertEqual(probe.messages.filter { $0.hasPrefix("paste:") }, [])
         XCTAssertEqual(copies.calls.map(\.offer), [PasteOffer(urls: [file]), PasteOffer(image: Self.png)])
         XCTAssertEqual(events.map(\.kind), ["paste", "paste"])
         XCTAssertEqual(events.map(\.x), [nil, nil])
@@ -181,6 +182,9 @@ final class HtmlOverlayFileDropTests: HtmlPageTestCase {
         });
         </script>
         """
+
+    // macOS 15 WebKit inserts a readSelectionFromPasteboard: paste without dispatching a paste event
+    private static let inputProbe = "addEventListener('input', e => webkit.messageHandlers.probe.postMessage('input:' + e.inputType + ':' + e.target.value)); true"
 
     private static func listening(title: String = "P", extra: String = "") -> String {
         """
