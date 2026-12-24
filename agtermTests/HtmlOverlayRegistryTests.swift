@@ -452,7 +452,7 @@ final class HtmlOverlayRegistryTests: HtmlPageTestCase {
         text.clearContents()
         text.setString("plain words", forType: .string)
         XCTAssertTrue(page.webView.readSelection(from: text))
-        try await waitFor("text pasted") { probe.messages.contains("paste:0:plain words") }
+        try await waitForScript("document.getElementById('t').value", in: page.webView) { $0 == "plain words" } // older webkit fires no dom paste
         XCTAssertFalse(probe.messages.contains { $0.hasPrefix("file:") || $0.hasPrefix("paste:1") }, "\(probe.messages)")
     }
 
@@ -709,6 +709,8 @@ final class HtmlOverlayRegistryTests: HtmlPageTestCase {
         let port = try await serve(.ipv4(.loopback), ["/": .init(body: cancel + "<p>plain</p>")])
         let (page, window) = try shown(try openURL("http://127.0.0.1:\(port)/", javascript: true))
         defer { window.close() }
+        // a locked screen hides every window, and WebKit runs no frame callbacks in a hidden one
+        page.webView.setValue(false, forKey: "windowOcclusionDetectionEnabled")
         window.orderFront(nil)
         XCTAssertEqual(page.webView.value(forKey: "drawsBackground") as? Bool, false)
         try await waitFor("browser canvas") { page.webView.value(forKey: "drawsBackground") as? Bool == true }
